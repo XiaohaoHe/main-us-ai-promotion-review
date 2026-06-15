@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Main US AI Promotion Review</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES — Blue Professional
+   =========================================== */
+:root {
+  --bg: #FDFAE7;
+  --primary: #1E2BFA;
+  --text: #111111;
+  --text-muted: #6B6B6B;
+  --text-light: #9A9A9A;
+  --accent-light: rgba(30, 43, 250, 0.08);
+  --accent-medium: rgba(30, 43, 250, 0.15);
+  --border: rgba(30, 43, 250, 0.20);
+  --card-bg: rgba(30, 43, 250, 0.04);
+  --positive: #059669;
+  --negative: #DC2626;
+
+  --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  --font-body: 'Inter', 'Noto Serif SC', sans-serif;
+  --font-cjk-display: 'Noto Sans SC', sans-serif;
+  --font-cjk-body: 'Noto Serif SC', serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 0.6s;
+}
+
+/* ===========================================
+   VIEWPORT BASE — MANDATORY
+   =========================================== */
+html, body {
+  width: 100%; height: 100%;
+  margin: 0; overflow: hidden;
+  background: #000;
+}
+.deck-viewport {
+  position: fixed; inset: 0;
+  overflow: hidden; background: #000;
+}
+.deck-stage {
+  position: absolute; left: 0; top: 0;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--bg);
+}
+.slide {
+  position: absolute; inset: 0;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  background: var(--bg);
+}
+.slide.active, .slide.visible {
+  visibility: visible; opacity: 1; pointer-events: auto; z-index: 1;
+}
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+
+/* ===========================================
+   DECK CONTROLS (outside stage)
+   =========================================== */
+.deck-controls {
+  position: fixed; left: 50%; bottom: 22px;
+  transform: translateX(-50%); z-index: 1000;
+  display: flex; gap: 12px; align-items: center;
+}
+.nav-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s ease;
+}
+.nav-btn:hover { background: var(--primary); color: var(--bg); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.nav-btn:disabled:hover { background: var(--bg); color: var(--primary); }
+.slide-counter {
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 500;
+  color: var(--text-muted);
+  min-width: 60px; text-align: center;
+}
+
+/* ===========================================
+   PROGRESS BAR
+   =========================================== */
+.progress-bar {
+  position: fixed; bottom: 0; left: 0;
+  height: 3px; background: var(--primary);
+  z-index: 1001;
+  transition: width 0.4s ease;
+}
+
+/* ===========================================
+   ANIMATIONS
+   =========================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--duration) var(--ease-out-expo),
+              transform var(--duration) var(--ease-out-expo);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.reveal:nth-child(1) { transition-delay: 0.05s; }
+.reveal:nth-child(2) { transition-delay: 0.12s; }
+.reveal:nth-child(3) { transition-delay: 0.19s; }
+.reveal:nth-child(4) { transition-delay: 0.26s; }
+.reveal:nth-child(5) { transition-delay: 0.33s; }
+.reveal:nth-child(6) { transition-delay: 0.40s; }
+.reveal:nth-child(7) { transition-delay: 0.47s; }
+.reveal:nth-child(8) { transition-delay: 0.54s; }
+.reveal:nth-child(9) { transition-delay: 0.61s; }
+.reveal:nth-child(10) { transition-delay: 0.68s; }
+
+/* ===========================================
+   SLIDE LAYOUT
+   =========================================== */
+.slide-padding {
+  padding: 70px 80px 120px 80px;
+  height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column;
+}
+
+/* Slide header */
+.slide-header {
+  display: flex; justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+  flex-shrink: 0;
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.tag-pill {
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 500;
+  color: var(--primary);
+  background: var(--accent-light);
+  padding: 6px 16px;
+  border-radius: 100px;
+}
+
+/* Section title */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 38px; font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 32px 0;
+  flex-shrink: 0;
+}
+
+/* Content area */
+.slide-body {
+  flex: 1;
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+
+/* ===========================================
+   CARDS
+   =========================================== */
+.card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 32px;
+}
+.card-sm {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px 26px;
+}
+
+/* ===========================================
+   METRICS
+   =========================================== */
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 44px; font-weight: 700;
+  line-height: 1; color: var(--primary);
+  margin-bottom: 6px;
+}
+.metric-label {
+  font-family: var(--font-body);
+  font-size: 16px; font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.metric-desc {
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ===========================================
+   STAT CARDS
+   =========================================== */
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 30px; font-weight: 700;
+  line-height: 1; color: var(--primary);
+  margin-bottom: 6px;
+}
+.stat-name {
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+}
+.stat-context {
+  font-family: var(--font-body);
+  font-size: 12px; font-weight: 400;
+  color: var(--text-light);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ===========================================
+   GRID LAYOUTS
+   =========================================== */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+.split-2 {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 32px; height: 100%;
+}
+
+/* ===========================================
+   COMPARISON TABLE
+   =========================================== */
+.compare-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  font-family: var(--font-body);
+}
+.compare-table th {
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 600;
+  color: var(--text-light);
+  text-align: left;
+  padding: 0 0 14px 0;
+  border-bottom: 1.5px solid var(--border);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.compare-table td {
+  font-size: 15px; font-weight: 400;
+  color: var(--text);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.5;
+}
+.compare-table .highlight {
+  font-family: var(--font-display);
+  font-weight: 600; color: var(--primary);
+}
+.compare-table .positive { color: var(--positive); font-weight: 600; }
+.compare-table .negative { color: var(--negative); font-weight: 600; }
+
+/* ===========================================
+   INSIGHT LIST
+   =========================================== */
+.insight-list {
+  list-style: none; padding: 0; margin: 0;
+  counter-reset: insight;
+}
+.insight-list li {
+  counter-increment: insight;
+  position: relative;
+  padding-left: 44px;
+  margin-bottom: 20px;
+  font-family: var(--font-body);
+  font-size: 15px; font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.insight-list li::before {
+  content: counter(insight, decimal-leading-zero);
+  position: absolute; left: 0; top: 0;
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+}
+.insight-list li strong { color: var(--text); font-weight: 600; }
+
+/* ===========================================
+   HIGHLIGHT BLOCK
+   =========================================== */
+.highlight-block {
+  background: var(--accent-light);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 12px 12px 0;
+  padding: 22px 28px;
+  font-family: var(--font-body);
+  font-size: 15px; font-weight: 400;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ===========================================
+   BAR CHART
+   =========================================== */
+.bar-row {
+  display: flex; align-items: center;
+  margin-bottom: 18px;
+}
+.bar-label-col {
+  width: 180px; flex-shrink: 0;
+  font-family: var(--font-body);
+  font-size: 15px; font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+}
+.bar-track-col {
+  flex: 1; margin: 0 20px;
+}
+.bar-track {
+  height: 28px;
+  background: var(--accent-light);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 6px;
+  transition: width 0.8s var(--ease-out-expo);
+}
+.bar-val-col {
+  width: 80px; flex-shrink: 0; text-align: right;
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 600;
+  color: var(--primary);
+}
+
+/* ===========================================
+   QUOTE SLIDE
+   =========================================== */
+.quote-slide {
+  display: flex; align-items: center; justify-content: center;
+  padding: 120px 160px; height: 100%; box-sizing: border-box;
+  text-align: center;
+}
+.quote-mark {
+  font-family: var(--font-display);
+  font-size: 128px; font-weight: 700;
+  color: var(--primary); opacity: 0.12;
+  line-height: 0.5; margin-bottom: 40px;
+}
+.quote-text {
+  font-family: var(--font-display);
+  font-size: 34px; font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  max-width: 1200px;
+  margin: 0 auto 32px;
+}
+.quote-cite {
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ===========================================
+   COVER SLIDE
+   =========================================== */
+.cover-slide {
+  display: flex; align-items: center;
+  padding: 100px 120px; height: 100%; box-sizing: border-box;
+  position: relative;
+}
+.cover-content { max-width: 1100px; position: relative; z-index: 1; }
+.cover-accent-line {
+  width: 60px; height: 4px;
+  background: var(--primary);
+  border-radius: 2px;
+  margin-bottom: 40px;
+}
+.cover-eyebrow {
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 24px;
+}
+.cover-title {
+  font-family: var(--font-display);
+  font-size: 68px; font-weight: 700;
+  line-height: 1.1; letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 28px 0;
+}
+.cover-subtitle {
+  font-family: var(--font-body);
+  font-size: 24px; font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0 0 48px 0;
+  max-width: 800px;
+}
+.cover-meta {
+  display: flex; gap: 28px; align-items: center;
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 400;
+  color: var(--text-light);
+  letter-spacing: 0.05em;
+}
+.cover-meta-divider {
+  width: 1px; height: 14px;
+  background: var(--border);
+}
+.cover-decoration {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 35%;
+  background: var(--accent-light);
+  clip-path: polygon(30% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+/* ===========================================
+   CLOSING SLIDE
+   =========================================== */
+.closing-slide {
+  display: flex; align-items: center; justify-content: center;
+  padding: 120px 160px; height: 100%; box-sizing: border-box;
+  text-align: center; position: relative;
+}
+.closing-content { position: relative; z-index: 1; }
+.closing-circles {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.closing-circle-outer {
+  width: 500px; height: 500px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  opacity: 0.3;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.closing-circle-inner {
+  width: 360px; height: 360px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  opacity: 0.4;
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.closing-title {
+  font-family: var(--font-display);
+  font-size: 56px; font-weight: 700;
+  line-height: 1.15; letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+.closing-subtitle {
+  font-family: var(--font-body);
+  font-size: 22px; font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 48px;
+}
+.cta-button {
+  display: inline-block;
+  background: var(--primary);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 16px; font-weight: 600;
+  padding: 16px 40px;
+  border-radius: 100px;
+  border: none; cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 43, 250, 0.25);
+}
+
+/* ===========================================
+   CJK ADJUSTMENTS
+   =========================================== */
+.cjk-display {
+  font-family: var(--font-cjk-display);
+  letter-spacing: 0;
+}
+.cjk-body {
+  font-family: var(--font-cjk-body);
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+
+/* ===========================================
+   PRINT
+   =========================================== */
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; }
+  .slide:last-child { break-after: auto; }
+  .deck-controls, .progress-bar { display: none !important; }
+}
+
+/* ===========================================
+   REDUCED MOTION
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone {
+  position: fixed; top: 0; left: 0;
+  width: 80px; height: 80px; z-index: 10000; cursor: pointer;
+}
+.edit-toggle {
+  position: fixed; top: 12px; left: 12px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease; z-index: 10001;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 50%; width: 40px; height: 40px;
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+[contenteditable="true"] { outline: 2px dashed var(--primary); outline-offset: 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ===========================================
+     EDIT CONTROLS
+     =========================================== -->
+<div class="edit-hotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Edit mode (E)">✏️</button>
+
+<!-- ===========================================
+     DECK VIEWPORT
+     =========================================== -->
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ===========================================
+         SLIDE 1: COVER
+         =========================================== -->
+    <section class="slide cover-slide active">
+      <div class="cover-decoration"></div>
+      <div class="cover-content">
+        <div class="cover-accent-line reveal"></div>
+        <div class="cover-eyebrow reveal">Internal Review · June 2025</div>
+        <h1 class="cover-title reveal">Main US AI<br>Promotion Review</h1>
+        <p class="cover-subtitle reveal">Tako & AI Cast 达人宣推效果复盘 — 50 位达人 · 71 条内容 · 12.75M 曝光 · CPM $15.29</p>
+        <div class="cover-meta reveal">
+          <span>Instagram + YouTube</span>
+          <span class="cover-meta-divider"></span>
+          <span>May 15 – Jun 4, 2025</span>
+          <span class="cover-meta-divider"></span>
+          <span>Confidential</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: EXECUTIVE SUMMARY
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Executive Summary</span>
+          <span class="tag-pill">Overview</span>
+        </div>
+        <h2 class="section-title reveal">Campaign at a Glance</h2>
+        <div class="slide-body">
+          <div class="grid-3 reveal" style="margin-bottom: 28px;">
+            <div class="card">
+              <div class="metric-value">12.75M</div>
+              <div class="metric-label">Total Impressions</div>
+              <div class="metric-desc">Instagram + YouTube 双平台</div>
+            </div>
+            <div class="card">
+              <div class="metric-value">$15.29</div>
+              <div class="metric-label">Overall CPM</div>
+              <div class="metric-desc">对比 Pick 25Q4 基准 $38 ↓ 60%</div>
+            </div>
+            <div class="card">
+              <div class="metric-value">135.81K</div>
+              <div class="metric-label">Total Interactions</div>
+              <div class="metric-desc">互动率 1.06%，略低于基准 1.3%</div>
+            </div>
+          </div>
+          <div class="highlight-block reveal" style="margin-bottom: 24px;">
+            <strong>核心发现：</strong>Tako 整体效率更优（CPM $9.76，互动率 1.15%），AI Cast 视觉爆点更强但表现不够稳定（CPM $20.16，互动率 0.99%）。拉新加热 CPI $100.87 高于目标 $80，但剔除衰退周期后落在 $73–$93，对比同期 paid ads 代理自建号合创仍有优势。
+          </div>
+          <div class="grid-4 reveal">
+            <div class="card-sm">
+              <div class="stat-num">50</div>
+              <div class="stat-name">Creators</div>
+              <div class="stat-context">合作达人总数</div>
+            </div>
+            <div class="card-sm">
+              <div class="stat-num">71</div>
+              <div class="stat-name">Posts</div>
+              <div class="stat-context">Instagram + YouTube</div>
+            </div>
+            <div class="card-sm">
+              <div class="stat-num">$100.87</div>
+              <div class="stat-name">Paid CPI</div>
+              <div class="stat-context">Meta 合创加热拉新</div>
+            </div>
+            <div class="card-sm">
+              <div class="stat-num">806</div>
+              <div class="stat-name">New Users</div>
+              <div class="stat-context">Meta 合创加热拉新</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: TAKO VS AI CAST COMPARISON
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Feature Breakdown</span>
+          <span class="tag-pill">Comparison</span>
+        </div>
+        <h2 class="section-title reveal">Tako vs AI Cast — Head to Head</h2>
+        <div class="slide-body">
+          <table class="compare-table reveal" style="margin-bottom: 28px;">
+            <thead>
+              <tr>
+                <th style="width: 20%;">Metric</th>
+                <th style="width: 30%;">Tako</th>
+                <th style="width: 30%;">AI Cast</th>
+                <th style="width: 20%;">Winner</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Posts</td>
+                <td><span class="highlight">33</span></td>
+                <td>38</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>Impressions</td>
+                <td>5.97M</td>
+                <td><span class="highlight">6.79M</span></td>
+                <td>AI Cast</td>
+              </tr>
+              <tr>
+                <td>CPM</td>
+                <td><span class="highlight positive">$9.76</span></td>
+                <td><span class="negative">$20.16</span></td>
+                <td><strong>Tako</strong></td>
+              </tr>
+              <tr>
+                <td>Engagement Rate</td>
+                <td><span class="highlight positive">1.15%</span></td>
+                <td>0.99%</td>
+                <td><strong>Tako</strong></td>
+              </tr>
+              <tr>
+                <td>Paid CPI</td>
+                <td><span class="highlight positive">$97.78</span></td>
+                <td>$101.52</td>
+                <td><strong>Tako</strong></td>
+              </tr>
+              <tr>
+                <td>Total Comments</td>
+                <td>662</td>
+                <td><span class="highlight">1,198</span></td>
+                <td>AI Cast</td>
+              </tr>
+              <tr>
+                <td>Positive Sentiment</td>
+                <td><span class="highlight positive">97%</span></td>
+                <td>86%</td>
+                <td><strong>Tako</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="highlight-block reveal">
+            <strong>Key Takeaway：</strong>Tako 用户理解门槛更低、结果更直给，整体素材效率更高；AI Cast 有更强的视觉爆点，但素材跑出率较低，负面评论占比（14%）明显高于 Tako（9%）。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: TAKO DEEP DIVE
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Feature Deep Dive</span>
+          <span class="tag-pill">Tako</span>
+        </div>
+        <h2 class="section-title reveal">Tako — 效率标杆，稳定输出</h2>
+        <div class="slide-body">
+          <div class="split-2 reveal">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div class="stat-num" style="font-size: 36px;">5.97M</div>
+                <div class="stat-name">曝光 · CPM $9.76 · 互动率 1.15%</div>
+                <div class="stat-context">33 条帖子，加热成本 $97.78</div>
+              </div>
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">内容方向</div>
+                <ul class="insight-list">
+                  <li><strong>宠物互动</strong> — 场景有趣直观，低成本起量</li>
+                  <li><strong>AI 生图</strong> — 结果直给，互动率最高</li>
+                  <li><strong>实用问答</strong> — 贴近生活场景，转化潜力强</li>
+                  <li><strong>娱乐问答</strong> — 趣味性强，传播效果好</li>
+                </ul>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">评论情绪分布</div>
+                <div class="bar-row">
+                  <span class="bar-label-col">正向 Positive</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 52%;"></div></div></div>
+                  <span class="bar-val-col">52%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label-col">中性 Neutral</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 38%;"></div></div></div>
+                  <span class="bar-val-col">38%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label-col">负向 Negative</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 10%; background: var(--negative);"></div></div></div>
+                  <span class="bar-val-col" style="color: var(--negative);">10%</span>
+                </div>
+              </div>
+              <div class="highlight-block">
+                <strong>Good Case：</strong>simplydigital.gr — 宠物洗澡 × Tako 问答，VV 997K，Likes 6,645，DNU 53，CPI $83.20。以生活场景切入，AI 功能融入自然。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: TAKO COMMENTS & INSIGHTS
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Comment Analysis</span>
+          <span class="tag-pill">Tako</span>
+        </div>
+        <h2 class="section-title reveal">Tako 评论洞察 — 高参与度，强功能兴趣</h2>
+        <div class="slide-body">
+          <div class="split-2 reveal">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">评论类型分布</div>
+                <ul class="insight-list">
+                  <li><strong>情绪表达类互动</strong> — 表情包、感叹词、简短夸赞，评论区氛围活跃</li>
+                  <li><strong>表达尝试意愿</strong> — 300+ 条索要 Prompt 的评论，用户模仿意愿强烈</li>
+                  <li><strong>功能兴趣导向</strong> — 主动讨论生成方式、询问功能入口及使用方法</li>
+                </ul>
+              </div>
+              <div class="highlight-block">
+                <strong>关键信号：</strong>评论区围绕 Tako 功能展开讨论、询问 Prompt 的内容更多，体现出较强的产品探索意愿和转化潜力。
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">Top 评论达人</div>
+                <table style="width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 13px;">
+                  <thead>
+                    <tr style="border-bottom: 1.5px solid var(--border);">
+                      <th style="text-align: left; padding: 8px 0; color: var(--text-light); font-weight: 600;">达人</th>
+                      <th style="text-align: right; padding: 8px 0; color: var(--text-light); font-weight: 600;">评论数</th>
+                      <th style="text-align: right; padding: 8px 0; color: var(--text-light); font-weight: 600;">情绪分</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                      <td style="padding: 10px 0; color: var(--text);">@miamiaistudio</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">114</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--positive);">0.38</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                      <td style="padding: 10px 0; color: var(--text);">@Rayne Muse</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">101</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--positive);">0.41</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 10px 0; color: var(--text);">@VK Sphynx.cats</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">67</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--positive);">0.34</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-sm" style="font-family: var(--font-body); font-size: 14px; color: var(--text-muted); line-height: 1.6;">
+                <strong style="color: var(--text);">轻度负面：</strong>主要集中在 AI 准确性及技术层面讨论，占比较低（9%），整体评论氛围以积极互动和功能兴趣为主。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: AI CAST DEEP DIVE
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Feature Deep Dive</span>
+          <span class="tag-pill">AI Cast</span>
+        </div>
+        <h2 class="section-title reveal">AI Cast — 视觉爆点强，但表现起伏大</h2>
+        <div class="slide-body">
+          <div class="split-2 reveal">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div class="stat-num" style="font-size: 36px;">6.79M</div>
+                <div class="stat-name">曝光 · CPM $20.16 · 互动率 0.99%</div>
+                <div class="stat-context">38 条帖子，加热成本 $101.52</div>
+              </div>
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">素材方向表现</div>
+                <ul class="insight-list">
+                  <li><strong>AI 视频告白类</strong> — 贴近生活场景，互动效率高</li>
+                  <li><strong>换装大片类</strong> — 视觉 payoff 强，稳定出量</li>
+                  <li><strong>AI 测评类</strong> — 剪辑流畅，建立功能信任</li>
+                  <li><strong>创意视频剪辑</strong> — 低门槛 + 明确结果感</li>
+                </ul>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">评论情绪分布</div>
+                <div class="bar-row">
+                  <span class="bar-label-col">正向 Positive</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 44%;"></div></div></div>
+                  <span class="bar-val-col">44%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label-col">中性 Neutral</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 42%;"></div></div></div>
+                  <span class="bar-val-col">42%</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label-col">负向 Negative</span>
+                  <div class="bar-track-col"><div class="bar-track"><div class="bar-fill" style="width: 14%; background: var(--negative);"></div></div></div>
+                  <span class="bar-val-col" style="color: var(--negative);">14%</span>
+                </div>
+              </div>
+              <div class="highlight-block">
+                <strong>Good Case：</strong>mazeirons — AI 创意剪辑，VV 204K，Likes 832，DNU 48，CPI $72.34。极低门槛 + 明确结果感，剪辑流畅节奏快。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7: AI CAST COMMENTS & INSIGHTS
+         =========================================== -->
+    <section class="slide">
+      <div class="slide-padding">
+        <div class="slide-header reveal">
+          <span class="eyebrow">Comment Analysis</span>
+          <span class="tag-pill">AI Cast</span>
+        </div>
+        <h2 class="section-title reveal">AI Cast 评论洞察 — 情绪型夸赞多，但质疑也更突出</h2>
+        <div class="slide-body">
+          <div class="split-2 reveal">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">正向反馈类型</div>
+                <ul class="insight-list">
+                  <li><strong>情绪表达类互动</strong> — 大量表情包、感叹词、简短夸赞，对 AI 生成效果的视觉质量给予积极评价</li>
+                  <li><strong>功能兴趣类互动</strong> — 部分用户主动询问 AI Cast 使用方式、功能入口及操作流程</li>
+                </ul>
+              </div>
+              <div class="highlight-block" style="border-left-color: var(--negative);">
+                <strong>⚠️ 负面信号：</strong>部分用户使用 "AI slop" 等网络流行词质疑 AI 内容质量；AI 告白类视频负面反馈相对较多，对 AI 技术本身持保留态度。
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="flex: 1;">
+                <div style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px;">Top 评论达人</div>
+                <table style="width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 13px;">
+                  <thead>
+                    <tr style="border-bottom: 1.5px solid var(--border);">
+                      <th style="text-align: left; padding: 8px 0; color: var(--text-light); font-weight: 600;">达人</th>
+                      <th style="text-align: right; padding: 8px 0; color: var(--text-light); font-weight: 600;">评论数</th>
+                      <th style="text-align: right; padding: 8px 0; color: var(--text-light); font-weight: 600;">情绪分</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                      <td style="padding: 10px 0; color: var(--text);">@ketevvan</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">115</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--positive);">0.37</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                      <td style="padding: 10px 0; color: var(--text);">@Mariam Mamukashvili</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">98</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--positive);">0.32</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 10px 0; color: var(--text);">@Konstantinos Synodinos</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--primary); font-weight: 600;">90</td>
+                      <td style="text-align: right; padding: 10px 0; font-family: var(--font-display); color: var(--negative);">0.04</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-sm" style="font-family: var(--font-body); font-size: 14px; color: var(--text-muted); line-height: 1.6;">
+                <strong style="color: var(--text);">对比 Tako：</strong>AI Cast 更容易收获情绪型夸赞，但也更容易被质疑 AI 内容质量。负向评论占比 14%，显著高于 Tako 的 9%。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 8: KEY TAKEAWAYS & NEXT STEPS
+         =========================================== -->
+    <section class="slide closing-slide">
+      <div class="closing-circles">
+        <div class="closing-circle-outer"></div>
+        <div class="closing-circle-inner"></div>
+      </div>
+      <div class="closing-content">
+        <div class="cover-accent-line reveal" style="margin: 0 auto 40px;"></div>
+        <h2 class="closing-title reveal">Key Takeaways<br>& Next Steps</h2>
+        <div style="text-align: left; max-width: 1000px; margin: 0 auto 48px;">
+          <ul class="insight-list reveal">
+            <li><strong>Tako 是效率标杆</strong> — CPM $9.76，互动率 1.15%，用户理解门槛低，建议加大宠物、生图、实用问答方向投入</li>
+            <li><strong>AI Cast 需优化达人方向</strong> — 视觉爆点强但跑出率不稳定，建议聚焦换装大片、创意剪辑等高 payoff 方向</li>
+            <li><strong>素材衰退是 CPI 上涨主因</strong> — 剔除衰退周期后 CPI $73–$93，对比 paid ads 代理自建号合创仍有优势，需持续上新素材</li>
+            <li><strong>评论是转化信号</strong> — Tako 评论区索要 Prompt、询问功能入口的互动是强转化信号，可作为后续投放优化的参考指标</li>
+          </ul>
+        </div>
+        <a class="cta-button reveal" href="#">View Full Data →</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===========================================
+     PROGRESS BAR
+     =========================================== -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===========================================
+     DECK CONTROLS
+     =========================================== -->
+<div class="deck-controls">
+  <button class="nav-btn" id="prevBtn" title="Previous (←)">←</button>
+  <span class="slide-counter" id="slideCounter">1 / 8</span>
+  <button class="nav-btn" id="nextBtn" title="Next (→)">→</button>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   =========================================== */
+(function() {
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  const stage = document.getElementById('deckStage');
+  const progressBar = document.getElementById('progressBar');
+  const slideCounter = document.getElementById('slideCounter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  /* Stage scaling */
+  function fitStage() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const scale = Math.min(vw / 1920, vh / 1080);
+    const x = (vw - 1920 * scale) / 2, y = (vh - 1080 * scale) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
+
+  /* Show slide */
+  function showSlide(index) {
+    currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === currentSlide);
+      s.classList.toggle('visible', i === currentSlide);
+    });
+    progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+    slideCounter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+    prevBtn.disabled = currentSlide === 0;
+    nextBtn.disabled = currentSlide === totalSlides - 1;
+  }
+
+  /* Navigation */
+  prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+  nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.getAttribute('contenteditable') === 'true') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      showSlide(currentSlide + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      showSlide(currentSlide - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showSlide(totalSlides - 1);
+    }
+  });
+
+  /* Touch swipe */
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  });
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      showSlide(currentSlide + (dx < 0 ? 1 : -1));
+    }
+  });
+
+  /* Mouse wheel */
+  let wheelTimeout;
+  document.addEventListener('wheel', (e) => {
+    if (wheelTimeout) return;
+    wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 800);
+    if (Math.abs(e.deltaY) > 30) {
+      showSlide(currentSlide + (e.deltaY > 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  /* Initialize */
+  showSlide(0);
+
+  /* ===========================================
+     INLINE EDITING
+     =========================================== */
+  const editToggle = document.getElementById('editToggle');
+  const hotzone = document.querySelector('.edit-hotzone');
+  let hideTimeout = null;
+  let isEditing = false;
+
+  function toggleEditMode() {
+    isEditing = !isEditing;
+    editToggle.classList.toggle('active', isEditing);
+    editToggle.textContent = isEditing ? '💾' : '✏️';
+
+    const editables = document.querySelectorAll('[contenteditable]');
+    if (isEditing) {
+      document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide td, .slide .metric-label, .slide .stat-name, .slide .metric-desc, .slide .stat-context, .slide .highlight-block, .slide .quote-text, .slide .cover-subtitle, .slide .closing-subtitle, .slide .insight-list li, .slide .card-sm').forEach(el => {
+        if (!el.hasAttribute('contenteditable')) {
+          el.setAttribute('contenteditable', 'true');
+        }
+      });
+    } else {
+      document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+      saveToLocalStorage();
+    }
+  }
+
+  function saveToLocalStorage() {
+    const html = document.documentElement.outerHTML;
+    localStorage.setItem('presentation-backup', html);
+  }
+
+  editToggle.addEventListener('click', toggleEditMode);
+
+  hotzone.addEventListener('mouseenter', () => {
+    clearTimeout(hideTimeout);
+    editToggle.classList.add('show');
+  });
+  hotzone.addEventListener('mouseleave', () => {
+    hideTimeout = setTimeout(() => {
+      if (!isEditing) editToggle.classList.remove('show');
+    }, 400);
+  });
+  editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+  editToggle.addEventListener('mouseleave', () => {
+    hideTimeout = setTimeout(() => {
+      if (!isEditing) editToggle.classList.remove('show');
+    }, 400);
+  });
+  hotzone.addEventListener('click', toggleEditMode);
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) {
+      toggleEditMode();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      saveToLocalStorage();
+    }
+  });
+
+  /* Restore from localStorage */
+  const saved = localStorage.getItem('presentation-backup');
+  if (saved && isEditing) {
+    // Auto-restore on edit toggle
+  }
+})();
+</script>
+</body>
+</html>
